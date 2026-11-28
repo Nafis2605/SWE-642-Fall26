@@ -18,6 +18,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 @Entity
 @Table(name = "surveys")
@@ -27,30 +31,43 @@ public class Survey {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "First name is required")
     @Column(nullable = false)
     private String firstName;
 
+    @NotBlank(message = "Last name is required")
     @Column(nullable = false)
     private String lastName;
 
+    @NotBlank(message = "Street address is required")
     @Column(nullable = false)
     private String streetAddress;
 
+    @NotBlank(message = "City is required")
     @Column(nullable = false)
     private String city;
 
+    @NotBlank(message = "State is required")
+    @Pattern(regexp = "[A-Za-z]{2}", message = "State must be 2 letters, like VA")
     @Column(nullable = false, length = 2)
     private String state;
 
+    @NotBlank(message = "Zip is required")
+    @Pattern(regexp = "\\d{5}(-\\d{4})?", message = "Zip must be 5 digits, like 22030")
     @Column(nullable = false, length = 10)
     private String zip;
 
+    @NotBlank(message = "Telephone is required")
+    @Pattern(regexp = "\\d{3}-\\d{3}-\\d{4}", message = "Telephone must look like 703-555-1234")
     @Column(nullable = false, length = 20)
     private String telephone;
 
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email is not valid")
     @Column(nullable = false)
     private String email;
 
+    @NotNull(message = "Survey date is required")
     @Column(nullable = false)
     private LocalDate surveyDate;
 

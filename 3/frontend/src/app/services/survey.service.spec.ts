@@ -30,4 +30,15 @@ describe('SurveyService', () => {
 
     expect(saved?.id).toBe(1);
   });
+
+  it('should GET all surveys from the API', () => {
+    let surveys: Survey[] = [];
+    service.getAll().subscribe(result => (surveys = result));
+
+    const req = http.expectOne('http://localhost:8080/api/surveys');
+    expect(req.request.method).toBe('GET');
+    req.flush([{ id: 1 }, { id: 2 }]);
+
+    expect(surveys.length).toBe(2);
+  });
 });

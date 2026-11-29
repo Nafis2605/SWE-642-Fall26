@@ -33,3 +33,7 @@ export const RECOMMENDATIONS: { value: Recommendation; label: string }[] = [
   { value: 'LIKELY', label: 'Likely' },
   { value: 'UNLIKELY', label: 'Unlikely' }
 ];
+
+export function labelFor<T>(options: { value: T; label: string }[], value: T | null): string {
+  return options.find(option => option.value === value)?.label ?? '-';
+}

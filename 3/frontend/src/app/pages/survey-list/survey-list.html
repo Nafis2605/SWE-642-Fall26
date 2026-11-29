@@ -1,3 +1,49 @@
 <header class="page-header-box">
   <h1>All Surveys</h1>
+  <p class="mb-0">Every campus visit survey submitted so far</p>
 </header>
+
+<div class="card shadow-sm mb-5">
+  <div class="card-body">
+    @if (loading()) {
+      <p class="mb-0">Loading surveys...</p>
+    } @else if (error()) {
+      <div class="alert alert-danger" role="alert">{{ error() }}</div>
+      <button type="button" class="btn gmu-btn" (click)="load()">Try again</button>
+    } @else if (surveys().length === 0) {
+      <p>No surveys have been submitted yet.</p>
+      <a class="btn gmu-btn" routerLink="/survey">Take the survey</a>
+    } @else {
+      <p>{{ surveys().length }} {{ surveys().length === 1 ? 'survey' : 'surveys' }}</p>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle survey-table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Name</th>
+              <th scope="col">E-mail</th>
+              <th scope="col">Survey Date</th>
+              <th scope="col">Liked Most</th>
+              <th scope="col">Interest</th>
+              <th scope="col">Recommendation</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (survey of surveys(); track survey.id) {
+              <tr>
+                <td>{{ survey.id }}</td>
+                <td class="text-nowrap">{{ survey.firstName }} {{ survey.lastName }}</td>
+                <td>{{ survey.email }}</td>
+                <td class="text-nowrap">{{ survey.surveyDate | date: 'mediumDate' }}</td>
+                <td class="text-capitalize">{{ survey.likedMost.length ? survey.likedMost.join(', ') : '-' }}</td>
+                <td>{{ interestLabel(survey) }}</td>
+                <td>{{ recommendationLabel(survey) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

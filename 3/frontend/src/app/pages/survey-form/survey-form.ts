@@ -5,6 +5,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { INTEREST_SOURCES, InterestSource, LIKED_OPTIONS, RECOMMENDATIONS, Recommendation, Survey } from '../../models/survey';
 import { SurveyService } from '../../services/survey.service';
+import { describeError } from '../../services/http-error';
 
 const ERROR_MESSAGES: Record<string, Record<string, string>> = {
   firstName: { required: 'First name is required' },
@@ -107,15 +108,4 @@ export class SurveyForm {
 function today(): string {
   // yyyy-mm-dd in local time, the format a date input expects
   return new Date().toLocaleDateString('en-CA');
-}
-
-function describeError(err: HttpErrorResponse): string {
-  if (err.status === 0) {
-    return 'Could not reach the server. Make sure the backend is running on port 8080.';
-  }
-  const fieldErrors = err.error?.errors;
-  if (fieldErrors) {
-    return Object.values(fieldErrors).join('. ');
-  }
-  return err.error?.message ?? 'Something went wrong while saving the survey.';
 }

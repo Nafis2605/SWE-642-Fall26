@@ -97,3 +97,9 @@ legend {
 .site-footer a {
   color: var(--gmu-gold);
 }
+
+.survey-table thead th {
+  background-color: var(--gmu-green);
+  color: #fff;
+  white-space: nowrap;
+}

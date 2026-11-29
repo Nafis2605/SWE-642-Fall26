@@ -70,13 +70,20 @@ export function validateSurvey(survey) {
   return errors;
 }
 
-// Turns "2026-11-29" into "November 29, 2026". The date is built from its parts so the
-// time zone can't move it to the day before.
-export function formatDate(dateString) {
-  const [year, month, day] = dateString.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+// Turns "2026-11-29" into "November 29, 2026", or "Nov 29, 2026" with month 'short'.
+// The date is built from its parts so the time zone can't move it to the day before.
+export function formatDate(dateString, month = 'long') {
+  const [year, monthNumber, day] = dateString.split('-').map(Number);
+  return new Date(year, monthNumber - 1, day).toLocaleDateString('en-US', {
     year: 'numeric',
-    month: 'long',
+    month,
     day: 'numeric'
   });
+}
+
+// Finds the label for a saved value, e.g. 'VERY_LIKELY' becomes 'Very Likely'.
+// Shows '-' when the question was left unanswered.
+export function labelFor(options, value) {
+  const match = options.find(option => option.value === value);
+  return match ? match.label : '-';
 }

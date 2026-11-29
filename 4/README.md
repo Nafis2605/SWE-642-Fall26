@@ -5,9 +5,11 @@ Link: https://www.linkedin.com/in/fahim-arsad/
 
 A full-stack app where prospective students fill out a survey about their campus visit, and anyone can view, update or delete the surveys recorded so far.
 
-Assignment 4 rebuilds the Assignment 3 Angular frontend in React. The Spring Boot backend and the MySQL database stay the same.
+Assignment 4 rebuilds the Assignment 3 Angular frontend in React. The Spring Boot backend and the MySQL database stay the same; only the CORS setting changed so the backend accepts the React dev server.
 
-The write-up in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) still describes the Angular version and gets updated for React at the end of this assignment.
+The full write-up (architecture, database, API, validation, how each React page works, screenshots and tests) is in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
+
+![Home page](docs/screenshots/01-home.png)
 
 ## Features
 
@@ -20,7 +22,7 @@ The write-up in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) still describes t
 
 | Part | Technology |
 |---|---|
-| Frontend | React 19 (Vite), Bootstrap 5.3 |
+| Frontend | React 19 (Vite), react-router-dom, Fetch API, Bootstrap 5.3 |
 | Backend | Spring Boot 4.2 (Java 21), REST API with Spring Data JPA |
 | Database | MySQL 8.4 (Docker) |
 
@@ -38,7 +40,7 @@ The write-up in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) still describes t
 
 ## How to run
 
-You need Java 21 or newer, Node.js 20 or newer, and Docker Desktop (running).
+You need Java 21 or newer, Node.js 20.19 or newer, and Docker Desktop (running).
 
 Run each step in its own terminal from this folder. On Windows use the `.cmd` scripts (`scripts\start-db.cmd` and so on).
 
@@ -77,4 +79,4 @@ To stop MySQL, run `scripts/stop-db.sh`. The data is kept for next time.
 scripts/run-tests.sh
 ```
 
-This runs the 6 backend tests (JUnit, on an in-memory H2 database). They don't need MySQL running.
+This runs 6 backend tests (JUnit, on an in-memory H2 database) and 9 frontend tests (Vitest and React Testing Library). Neither needs MySQL running.

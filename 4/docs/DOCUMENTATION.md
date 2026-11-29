@@ -1,6 +1,6 @@
 # Student Survey - Project Documentation
 
-SWE 642, Assignment 3
+SWE 642, Assignment 4
 Author: Fahim Arsad Nafis ([LinkedIn](https://www.linkedin.com/in/fahim-arsad/))
 
 ## Contents
@@ -24,20 +24,24 @@ Author: Fahim Arsad Nafis ([LinkedIn](https://www.linkedin.com/in/fahim-arsad/))
 
 This app lets prospective students fill out a survey about their visit to the GMU Computer Science department. Anyone can then see all the surveys, change one, or delete one.
 
-The assignment asked for four things. This is where each one lives:
+**What changed from Assignment 3:** Assignment 3 built the frontend with Angular. Assignment 4 rebuilds the same frontend in React. It has the same pages, the same addresses, the same look and the same features. The Spring Boot backend and the MySQL database are the same as before. The only backend change is the CORS setting, which now allows the React dev server on port 5173.
+
+The assignment asked for these things. This is where each one lives in the React app:
 
 | Requirement | Where it is |
 |---|---|
-| Welcome home page with links to the Student Survey and List All Surveys | `frontend/src/app/pages/home` |
-| Survey form that shows an acknowledgement after Submit, saved through a REST call that uses JPA | `frontend/src/app/pages/survey-form`, `POST /api/surveys`, `SurveyRepository` |
-| List all surveys | `frontend/src/app/pages/survey-list`, `GET /api/surveys` |
+| Welcome home page with links to the Student Survey and List All Surveys | `frontend/src/pages/Home.jsx` |
+| Survey form that shows an acknowledgement after Submit, saved through a REST call that uses JPA | `frontend/src/pages/SurveyForm.jsx`, `createSurvey()` in `frontend/src/api/surveys.js`, `POST /api/surveys` |
+| List all surveys | `frontend/src/pages/SurveyList.jsx`, `GET /api/surveys` |
 | Update and delete a survey (full CRUD) | Edit and Delete buttons on the list, `PUT` and `DELETE /api/surveys/{id}` |
+| Same routing as the Angular version | `frontend/src/App.jsx` with react-router-dom |
+| All CRUD calls through the Fetch API | `frontend/src/api/surveys.js` |
 
-The form has the fields from the revised survey:
+The form has every field from the revised survey:
 - **Text boxes (all required):** first name, last name, street address, city, state, zip, telephone number, e-mail and date of survey.
-- **Checkboxes:** what they liked most (students, location, campus, atmosphere, dorm rooms, sports).
-- **Radio buttons:** how they became interested (friends, television, internet, other).
-- **Dropdown:** how likely they are to recommend the school (Very Likely, Likely, Unlikely).
+- **Checkboxes:** students, location, campus, atmosphere, dorm rooms, sports.
+- **Radio buttons:** friends, television, internet, other.
+- **Dropdown:** Very Likely, Likely, Unlikely.
 - **Text area:** additional comments.
 - **Buttons:** Submit and Cancel.
 
@@ -45,20 +49,21 @@ The form has the fields from the revised survey:
 
 | Part | Technology | Version |
 |---|---|---|
-| Frontend | Angular (standalone components, reactive forms, signals) | 21.2 (LTS) |
-| Styling | Bootstrap CSS, plus the GMU green and gold styles from Assignment 2 | 5.3 |
+| Frontend | React with function components and hooks (`useState`, `useEffect`) | 19.3 |
+| Build tool / dev server | Vite | 8.4 |
+| Routing | react-router-dom (`BrowserRouter`, `Routes`, `useParams`, `useNavigate`) | 7.18 |
+| HTTP calls | Fetch API (built into the browser) | |
+| Styling | Bootstrap CSS, plus the GMU green and gold styles from Assignments 2 and 3 | 5.3 |
 | Backend | Spring Boot (Web MVC, Data JPA, Validation) | 4.2.0 |
 | Language | Java | 21 |
-| ORM | Hibernate, through Spring Data JPA | 7 |
 | Database | MySQL, running in Docker | 8.4 |
-| Build tools | Maven wrapper (`mvnw`), npm | |
-| Tests | JUnit 5 + MockMvc + H2 (backend), Vitest (frontend) | |
+| Tests | JUnit 5 + MockMvc + H2 (backend), Vitest + React Testing Library (frontend) | |
 
 ## 3. Architecture
 
 ```mermaid
 flowchart LR
-    B["Browser<br/>Angular app<br/>localhost:4200"] -- "HTTP + JSON<br/>/api/surveys" --> C
+    B["Browser<br/>React app<br/>localhost:5173"] -- "HTTP + JSON<br/>/api/surveys" --> C
     subgraph S["Spring Boot - localhost:8080"]
         C["SurveyController<br/>REST endpoints"] --> SV["SurveyService<br/>CRUD logic"]
         SV --> R["SurveyRepository<br/>Spring Data JPA"]
@@ -68,8 +73,8 @@ flowchart LR
 
 There are three separate parts:
 
-- **Frontend:** an Angular app that runs on port 4200. It only talks to the backend through HTTP.
-- **Backend:** a Spring Boot app on port 8080. It's split into layers:
+- **Frontend:** a React app that Vite serves on port 5173. It talks to the backend only through HTTP.
+- **Backend:** a Spring Boot app on port 8080, split into layers:
   - the **controller** handles HTTP;
   - the **service** has the logic;
   - the **repository** talks to the database.
@@ -77,53 +82,51 @@ There are three separate parts:
 
 **Example: what happens when a student clicks Submit**
 
-1. The Angular form checks every field. If something is wrong, it shows the message and stops.
-2. `SurveyService.create()` in Angular sends `POST /api/surveys` with the survey as JSON.
+1. `handleSubmit` in `SurveyForm.jsx` runs `validateSurvey()`. If something is wrong, it shows the messages and stops.
+2. It calls `createSurvey()` from `api/surveys.js`, which uses `fetch` to send `POST /api/surveys` with the survey as JSON.
 3. `SurveyController.create()` receives it. `@Valid` checks the same rules again on the server.
-4. `SurveyService.create()` on the backend calls `SurveyRepository.save()`. Hibernate inserts one row into `surveys` and one row per ticked checkbox into `survey_liked_most`.
+4. `SurveyService.create()` calls `SurveyRepository.save()`. Hibernate inserts one row into `surveys` and one row per ticked checkbox into `survey_liked_most`.
 5. The controller returns `201 Created` with the saved survey, including its new `id`.
-6. The form is replaced with the thank-you message, which shows the survey number.
+6. The form stores the result in state with `setSaved()`, and React redraws the page with the thank-you message.
 
-Because the frontend and backend run on different ports, the browser treats calls between them as cross-origin. `CorsConfig` allows requests from `http://localhost:4200`.
+Because the frontend and backend run on different ports, the browser treats calls between them as cross-origin. `CorsConfig` allows requests from `http://localhost:5173`.
 
 ## 4. Project structure
 
 ```
-3/
-├── backend/                         Spring Boot REST API
-│   ├── pom.xml                      dependencies (Web MVC, Data JPA, Validation, MySQL, H2 for tests)
+4/
+├── backend/                         Spring Boot REST API (same as Assignment 3)
+│   └── src/main/java/edu/gmu/swe642/survey/
+│       ├── model/                   Survey entity and enums
+│       ├── repository/              SurveyRepository (extends JpaRepository)
+│       ├── service/                 SurveyService
+│       ├── controller/              SurveyController (the five REST endpoints)
+│       ├── exception/               404 / 400 error handling
+│       └── config/                  CorsConfig (allows localhost:5173)
+├── frontend/                        React app (Vite)
+│   ├── index.html                   the one HTML page, React draws inside <div id="root">
+│   ├── vite.config.js               dev server, build and test settings
 │   └── src/
-│       ├── main/java/edu/gmu/swe642/survey/
-│       │   ├── SurveyApplication.java       starts the app
-│       │   ├── model/                       Survey entity, InterestSource and Recommendation enums
-│       │   ├── repository/                  SurveyRepository (extends JpaRepository)
-│       │   ├── service/                     SurveyService (create, find, update, delete)
-│       │   ├── controller/                  SurveyController (the five REST endpoints)
-│       │   ├── exception/                   SurveyNotFoundException, GlobalExceptionHandler
-│       │   └── config/                      CorsConfig
-│       ├── main/resources/application.properties   MySQL connection and JPA settings
-│       └── test/                            JUnit tests, H2 settings for tests
-├── frontend/                        Angular app
-│   └── src/
+│       ├── main.jsx                 starting point: loads the styles, wraps App in BrowserRouter
+│       ├── App.jsx                  navbar, the list of routes, footer
+│       ├── api/surveys.js           every call to the REST API (Fetch API)
+│       ├── components/              Navbar, Footer, TextField
+│       ├── pages/                   Home, SurveyForm, SurveyList
+│       ├── survey.js                answer choices, validation rules, date and label helpers
 │       ├── styles.css               GMU colours and shared styles
-│       └── app/
-│           ├── app.routes.ts        page routes
-│           ├── app.config.ts        router and HttpClient setup
-│           ├── layout/              navbar and footer
-│           ├── pages/               home, survey-form, survey-list
-│           ├── services/            SurveyService (HTTP calls), error helper, NoticeService
-│           └── models/              Survey type and the form options
+│       ├── setupTests.js            test setup
+│       └── *.test.js(x)             frontend tests
 ├── scripts/                         start / stop / test scripts (.sh and .cmd) and sample data
 ├── docs/                            this file and the screenshots
-├── docker-compose.yml               MySQL container
+├── docker-compose.yml               MySQL container for Assignment 4
 └── README.md
 ```
 
-Every source file starts with a short comment that gives the author (Fahim Arsad Nafis) and says in a sentence or two what the file does.
+Every source file starts with a short comment that gives the author (Fahim Arsad Nafis) and says in a sentence or two what the file does. The React files also have short comments that explain the React parts, like what a hook does or why an input is controlled.
 
 ## 5. Database
 
-Hibernate creates the tables on startup (`spring.jpa.hibernate.ddl-auto=update`), so there's no SQL script to run.
+The database is the same as in Assignment 3. Hibernate creates the tables on startup (`spring.jpa.hibernate.ddl-auto=update`).
 
 **`surveys`**: one row per survey
 
@@ -149,19 +152,21 @@ Hibernate creates the tables on startup (`spring.jpa.hibernate.ddl-auto=update`)
 | `survey_id` | bigint | points to `surveys.id` |
 | `option_name` | varchar(255) | e.g. `campus` |
 
-A student can tick more than one checkbox, so the answers can't fit in a single column. In `Survey.java` the field is a `Set<String>` marked with `@ElementCollection`, and JPA keeps those values in this second table. The enums are stored as text (`@Enumerated(EnumType.STRING)`), so the database shows `VERY_LIKELY` instead of a number.
+A student can tick more than one checkbox, so those answers go in their own table. In `Survey.java` the field is a `Set<String>` marked with `@ElementCollection`.
+
+Assignment 4 uses its own Docker container (`survey4-db`) and data volume, so the Assignment 3 data stays separate.
 
 ## 6. REST API
 
-Base URL: `http://localhost:8080/api/surveys`
+Base URL: `http://localhost:8080/api/surveys`. The endpoints are the same as in Assignment 3.
 
-| Method | Path | Request body | Success | Errors |
-|---|---|---|---|---|
-| GET | `/api/surveys` | - | `200` list of surveys (sorted by id) | - |
-| GET | `/api/surveys/{id}` | - | `200` one survey | `404` |
-| POST | `/api/surveys` | survey JSON | `201` saved survey, `Location` header | `400` |
-| PUT | `/api/surveys/{id}` | survey JSON | `200` updated survey | `400`, `404` |
-| DELETE | `/api/surveys/{id}` | - | `204` no content | `404` |
+| Method | Path | Request body | Success | Errors | React function |
+|---|---|---|---|---|---|
+| GET | `/api/surveys` | - | `200` list of surveys | - | `getSurveys()` |
+| GET | `/api/surveys/{id}` | - | `200` one survey | `404` | `getSurvey(id)` |
+| POST | `/api/surveys` | survey JSON | `201` saved survey | `400` | `createSurvey(survey)` |
+| PUT | `/api/surveys/{id}` | survey JSON | `200` updated survey | `400`, `404` | `updateSurvey(id, survey)` |
+| DELETE | `/api/surveys/{id}` | - | `204` no content | `404` | `deleteSurvey(id)` |
 
 **Example request** (`POST /api/surveys`)
 
@@ -183,25 +188,19 @@ Base URL: `http://localhost:8080/api/surveys`
 }
 ```
 
-**Response** (`201 Created`, `Location: /api/surveys/1`): the same fields, plus `"id": 1` and `"createdAt": "2026-11-29T00:06:41.12"`.
+**Error responses** and how the React app shows them
 
-**Error responses**
+| Case | Status | Body | What the page shows |
+|---|---|---|---|
+| A field breaks a validation rule | 400 | `{"message": "Validation failed", "errors": {...}}` | the field messages joined together |
+| No survey with that id | 404 | `{"message": "Survey 99 not found"}` | "Survey 99 not found" |
+| Backend not running | - | - | "Could not reach the server. Make sure the backend is running on port 8080." |
 
-| Case | Status | Body |
-|---|---|---|
-| A field breaks a validation rule | 400 | `{"message": "Validation failed", "errors": {"zip": "Zip must be 5 digits, like 22030", "email": "Email is not valid"}}` |
-| The JSON can't be read (bad date, unknown enum value) | 400 | `{"message": "Malformed request"}` |
-| No survey with that id | 404 | `{"message": "Survey 99 not found"}` |
-
-`GlobalExceptionHandler` builds these, so every error comes back in the same shape and the frontend can show the message directly.
-
-Some details:
-- `POST` ignores any `id` sent by the client, so it always creates a new survey.
-- `PUT` replaces every field but keeps the original `createdAt`.
+All five functions go through one `request()` helper in `api/surveys.js`. It calls `fetch`, checks `response.ok`, and turns any failure into an `Error` with one of the messages above. The pages call these functions with `await` inside `try`/`catch`, or with `.then()` inside `useEffect`.
 
 ## 7. Validation rules
 
-The same rules are checked twice: in the browser for quick feedback, and on the server so the API is safe even when it's called directly (for example with curl).
+The same rules are checked twice: in the browser by `validateSurvey()` in `frontend/src/survey.js` for quick feedback, and on the server by the annotations on `Survey.java`.
 
 | Field | Rule | Message |
 |---|---|---|
@@ -213,86 +212,83 @@ The same rules are checked twice: in the browser for quick feedback, and on the 
 | Date of survey | required | "Survey date is required" |
 | Checkboxes, radio, dropdown, comments | optional | - |
 
-Only the text boxes are marked as required in the assignment, so the other questions are optional. The form converts the state to upper case before sending it, so `va` is saved as `VA`.
-
-- **Backend:** annotations on `Survey.java` (`@NotBlank`, `@Pattern`, `@Email`, `@NotNull`).
-- **Frontend:** `Validators` in `survey-form.ts`.
+Errors show after the first Submit, and each one goes away as soon as that field is fixed. The state is sent in upper case, so `va` is saved as `VA`.
 
 ## 8. Frontend pages and features
 
 | Route | Page | Component |
 |---|---|---|
-| `/` | Home | `pages/home` |
-| `/survey` | Student Survey form | `pages/survey-form` |
-| `/surveys` | List All Surveys | `pages/survey-list` |
-| `/surveys/:id/edit` | Edit a survey (same form) | `pages/survey-form` |
-| anything else | redirects to home | |
+| `/` | Home | `pages/Home.jsx` |
+| `/survey` | Student Survey form | `pages/SurveyForm.jsx` |
+| `/surveys` | List All Surveys | `pages/SurveyList.jsx` |
+| `/surveys/:id/edit` | Edit a survey (same form) | `pages/SurveyForm.jsx` |
+| anything else | redirects to home | `<Navigate to="/" />` |
 
-The form and list pages are lazy loaded, so the first page loads less code.
-
-The navbar and footer are on every page:
-- The navbar highlights the current page and turns into a menu button on phones.
-- The footer shows the author name with a LinkedIn link.
+The routes are listed in `App.jsx` inside `<Routes>`. The navbar and footer sit outside the routes, so they show on every page.
+- **Navbar:** `NavLink` highlights the current page in gold. A `useState` value opens and closes the menu on phones.
+- **Page titles:** each page sets the browser tab title in a `useEffect`.
 
 ### Home page
 
-A short welcome and two cards: **Take the survey** and **View all surveys**.
+A short welcome and two cards with `Link` buttons to the form and the list.
 
 ![Home page](screenshots/01-home.png)
 
 ### Student survey (create)
 
-The form is an Angular reactive form. The checkboxes, radio buttons and dropdown options come from lists in `models/survey.ts`, so the HTML doesn't repeat them six times.
+**How the form works:**
+- All the answers are kept in one state object (`useState(emptySurvey())`).
+- Every input is a controlled component: it shows its value from that object and updates it through `onChange`. One `handleChange` function works for every field because each input has a `name` that matches a field in the survey.
+- The nine text boxes use a small `TextField` component that gets its label, value, error and `onChange` through props.
+- The checkboxes, radio buttons and dropdown options are drawn with `map()` from the lists in `survey.js`.
 
 ![Survey form](screenshots/02-survey-form.png)
 
 **Submitting with errors:**
-- Every required field that's missing or wrong turns red, with its message under it.
+- Every required field that is missing or wrong turns red, with its message under it.
 - The page scrolls to the first problem.
 - Nothing is sent to the server.
 
 ![Validation messages](screenshots/03-validation.png)
 
-When everything is valid, Submit sends the survey to the API. When it's saved, the form is replaced by an acknowledgement with the student's name, the date and the survey number. From there the student can take another survey, view all surveys or go home.
-
-If the backend can't be reached, or it rejects the data, an error message shows above the buttons and the typed values stay in the form. **Cancel** goes back to the home page.
+**When everything is valid**, Submit calls `createSurvey()`. When the server answers, the form is replaced by an acknowledgement with the student's name, the date and the survey number. If the backend can't be reached or rejects the data, the message shows above the buttons and the typed answers stay. **Cancel** uses `useNavigate` to go back home.
 
 ![Acknowledgement](screenshots/04-acknowledgement.png)
 
 ### List all surveys (read)
 
-The list page calls `GET /api/surveys` and shows a table with:
-- the survey number, name and e-mail;
-- the survey date;
-- what they liked most;
-- how they heard about the school;
-- their recommendation.
-
-Values like `VERY_LIKELY` are shown as "Very Likely". The page also handles:
-- **no surveys:** a message plus a link to the form;
-- **backend down:** an error with a **Try again** button.
+**How the list works:**
+- When the page opens, a `useEffect` calls `getSurveys()` and stores the result with `setSurveys()`.
+- The table is drawn with `surveys.map(...)`, and each row has a `key` so React can tell the rows apart.
+- Values like `VERY_LIKELY` show as "Very Likely".
+- While loading, the page says "Loading surveys...". With no surveys, it shows a message and a link to the form.
+- If the backend is down, it shows the error and a **Try again** button. The button changes a counter that the effect depends on, so the fetch runs again.
 
 ![All surveys](screenshots/05-survey-list.png)
 
 ### Edit a survey (update)
 
-**Edit** opens `/surveys/{id}/edit`. This is the same form component.
-- It sees the id in the URL and loads that survey with `GET /api/surveys/{id}`.
-- It fills in every field, including the ticked checkboxes, the radio button and the dropdown.
-- The button changes to **Save Changes**, and saving sends `PUT /api/surveys/{id}`.
-- If the id doesn't exist, the page says "Survey N not found" with a link back to the list.
+**Edit** opens `/surveys/{id}/edit`. This is the same form component:
+- `useParams()` reads the id from the address.
+- A `useEffect` loads that survey with `getSurvey(id)` and fills in every field, including the checkboxes, the radio button and the dropdown.
+- The button changes to **Save Changes**, and saving calls `updateSurvey()` (PUT).
+- If the id doesn't exist, the page shows "Survey N not found" with a link back to the list.
 
 ![Edit survey](screenshots/06-edit-survey.png)
 
-After saving, the app goes back to the list. The list loads again, so it shows the new values, and a message confirms the update. **Cancel** goes back to the list without saving.
+**After saving:**
+- `navigate('/surveys', { state: { notice } })` goes back to the list and passes the message along.
+- The list loads again with the new values and shows the message.
+- The message is then cleared from the browser history, so a refresh doesn't show it again.
+- **Cancel** goes back to the list without saving.
 
 ![Survey updated](screenshots/07-updated.png)
 
 ### Delete a survey (delete)
 
-**Delete** asks the browser's confirmation dialog first: "Delete the survey from Alex Morgan? This cannot be undone."
+**Delete** asks with the browser's confirmation dialog first, for example "Delete the survey from Alex Morgan? This cannot be undone."
 - If the user says no, nothing happens.
-- If they say yes, the app sends `DELETE /api/surveys/{id}`. When the server answers `204`, the row is removed from the table and a message confirms it.
+- If they say yes, `deleteSurvey()` sends DELETE. When the server answers, the row is removed from the list in state, React redraws the table, and a message confirms the delete.
 
 ![Survey deleted](screenshots/08-deleted.png)
 
@@ -309,22 +305,22 @@ The layout uses the Bootstrap grid, so it works on small screens:
 
 ### Prerequisites
 
-- Java 21 or newer (Maven is not needed, the project has the Maven wrapper).
-- Node.js 20 or newer, with npm.
+- Java 21 or newer (Maven isn't needed, the project has the Maven wrapper).
+- Node.js 20.19 or newer, with npm.
 - Docker Desktop, running.
 
 ### Quick start with the scripts
 
-Run each command in its own terminal from the `3/` folder. Windows users use the `.cmd` version of each script.
+Run each command in its own terminal from the `4/` folder. Windows users use the `.cmd` version of each script.
 
 | Step | macOS / Linux | Windows |
 |---|---|---|
 | 1. Start MySQL and wait until it's ready | `scripts/start-db.sh` | `scripts\start-db.cmd` |
 | 2. Start the backend (port 8080) | `scripts/start-backend.sh` | `scripts\start-backend.cmd` |
-| 3. Start the frontend (port 4200) | `scripts/start-frontend.sh` | `scripts\start-frontend.cmd` |
+| 3. Start the React app (port 5173) | `scripts/start-frontend.sh` | `scripts\start-frontend.cmd` |
 | 4. Optional: add 3 sample surveys | `scripts/sample-data.sh` | `scripts\sample-data.cmd` |
 
-Then open http://localhost:4200.
+Then open http://localhost:5173.
 
 Other scripts:
 - `run-tests` runs the backend and frontend tests.
@@ -333,23 +329,23 @@ Other scripts:
 ### Without the scripts
 
 ```bash
-docker compose up -d          # MySQL
-cd backend && ./mvnw spring-boot:run     # on Windows: mvnw.cmd spring-boot:run
-cd frontend && npm install && npm start
+docker compose up -d                       # MySQL
+cd backend && ./mvnw spring-boot:run       # on Windows: mvnw.cmd spring-boot:run
+cd frontend && npm install && npm run dev  # React app
 ```
 
 ### Ports and configuration
 
 | What | Where | Value |
 |---|---|---|
-| Frontend | `ng serve` | http://localhost:4200 |
+| React app | Vite dev server | http://localhost:5173 |
 | Backend | Spring Boot default | http://localhost:8080 |
 | MySQL | `docker-compose.yml` | `localhost:3306`, database `surveydb`, user `survey` / password `survey` |
 | DB connection | `backend/src/main/resources/application.properties` | JDBC URL, username, password, `ddl-auto=update` |
-| API URL used by Angular | `frontend/src/app/services/survey.service.ts` | `http://localhost:8080/api/surveys` |
-| Allowed origin (CORS) | `backend/.../config/CorsConfig.java` | `http://localhost:4200` |
+| API URL used by React | `frontend/src/api/surveys.js` | `http://localhost:8080/api/surveys` |
+| Allowed origin (CORS) | `backend/.../config/CorsConfig.java` | `http://localhost:5173` |
 
-The MySQL data is kept in the Docker volume `survey_survey-data`, so surveys are still there after a restart.
+Assignments 3 and 4 both use port 3306 for MySQL, so only one database can run at a time. Run `scripts/stop-db.sh` in one folder before `scripts/start-db.sh` in the other. The data in each one is kept.
 
 ## 10. Testing
 
@@ -357,52 +353,52 @@ Run everything with `scripts/run-tests.sh` (or `scripts\run-tests.cmd`), or each
 
 ```bash
 cd backend && ./mvnw test
-cd frontend && npx ng test --watch=false
+cd frontend && npm test
 ```
 
-**Backend: 6 tests.** They run on an in-memory H2 database (`src/test/resources/application.properties`), so they don't need MySQL or Docker.
+**Backend: 6 tests**, the same as in Assignment 3. They run on an in-memory H2 database, so they don't need MySQL or Docker.
 
 | Test class | What it checks |
 |---|---|
 | `SurveyApplicationTests` | the Spring context starts |
 | `SurveyRepositoryTest` | saving a survey stores its checkboxes and sets `createdAt`; `findAll` returns every survey |
-| `SurveyControllerTest` | the full create, read, update, delete flow through the REST API; invalid data returns 400 with field messages; an unknown id returns 404 |
+| `SurveyControllerTest` | the full create, read, update, delete flow; invalid data returns 400; an unknown id returns 404 |
 
-**Frontend: 17 tests.** They use Vitest and Angular's `HttpTestingController`, so no backend is needed.
+**Frontend: 9 tests** with Vitest and React Testing Library. They draw the components in a fake browser page (jsdom). The API calls are replaced with fakes (`vi.mock`), so no backend is needed.
 
-| Spec file | What it checks |
+| Test file | What it checks |
 |---|---|
-| `app.spec.ts` | the app starts and shows the navbar and footer |
-| `home.spec.ts` | the home page links to `/survey` and `/surveys` |
-| `survey.service.spec.ts` | each method calls the right URL with the right HTTP method |
-| `survey-form.spec.ts` | an empty form isn't sent and shows errors; a valid form is POSTed and shows the thank-you; Cancel goes home; edit mode loads, saves with PUT and handles a missing survey |
-| `survey-list.spec.ts` | rows are shown; empty and error messages; delete after confirming; nothing is deleted when the user cancels; the "updated" message shows once |
+| `survey.test.js` | the required fields, the format messages, the date format and the answer labels |
+| `App.test.jsx` | the home page links to the form and the list; an unknown address goes home |
+| `pages/SurveyForm.test.jsx` | an empty Submit shows errors and sends nothing; a filled-in survey is sent and shows the thank-you message |
+| `pages/SurveyList.test.jsx` | the rows from the backend are shown; Delete after confirming removes the row |
 
 Besides the automated tests, each feature was checked by hand in the browser against the real MySQL database, on desktop and phone widths.
 
 ## 11. Development history
 
-The work was split into nine GitHub issues, one commit each, on the `assignment-3` branch.
+Assignment 4 started as a copy of Assignment 3 (commit `284d0ba`) on the `assignment-4` branch. The React work was split into seven GitHub issues, one commit each:
 
 | Commit | Message | Issue |
 |---|---|---|
-| `6f4e862` | Set up Spring Boot, Angular and MySQL | #1 Project setup |
-| `2d9501b` | Add Survey entity and JPA repository | #2 Survey entity and repository |
-| `c84ef09` | Add REST API for survey CRUD | #3 REST API |
-| `f9875f5` | Add home page and app layout | #4 Frontend shell and home page |
-| `6e4c55d` | Add student survey form | #5 Student survey form |
-| `5f9f170` | Add list of all surveys | #6 List all surveys |
-| `26ba50f` | Add update and delete for surveys | #7 Update and delete |
-| `33b1244` | Add documentation and run scripts | #8 Documentation and scripts |
-| (this commit) | Add author and description comments to source files | #9 File header comments |
+| `b8017b2` | Set up React app with Vite | #10 Set up the React app |
+| `b395348` | Add layout, home page and routing | #11 Layout, home page and routing |
+| `518bbcb` | Add API calls with the Fetch API | #12 API calls with the Fetch API |
+| `a0e8e08` | Add student survey form | #13 Student survey form |
+| `5cbf699` | Add list of all surveys | #14 List all surveys |
+| `4de9791` | Add update and delete for surveys | #15 Update and delete a survey |
+| (this commit) | Add frontend tests and update documentation | #16 Tests, documentation and scripts |
+
+The history of the backend and the Angular version is on the `assignment-3` branch.
 
 ## 12. Troubleshooting
 
 | Problem | Fix |
 |---|---|
 | `start-db` says Docker is not running | Open Docker Desktop, wait until it says it's running, then try again. |
+| `start-db` fails because port 3306 is in use | The Assignment 3 database is probably running. Run `scripts/stop-db.sh` in the `3/` folder first. |
 | The backend fails with "Communications link failure" | MySQL isn't up yet. Run `scripts/start-db.sh` first and wait for "MySQL is ready". |
-| "Port 8080 (or 4200, or 3306) is already in use" | Another program is using the port. Stop it, or stop the old copy of this app. On macOS, `lsof -i :8080` shows what is using it. |
+| "Port 8080 (or 5173) is already in use" | Another program is using the port. Stop it, or stop the old copy of this app. On macOS, `lsof -i :8080` shows what is using it. |
 | The page says "Could not reach the server" | The backend isn't running. Start it and click **Try again** or submit again. |
-| Start over with an empty database | `docker compose down -v` deletes the MySQL volume. The next start creates fresh tables. |
-| `sample-data` fails | The backend has to be running on port 8080 first. |
+| The browser blocks the request with a CORS error | The React app must be opened at http://localhost:5173, the address the backend allows. |
+| Start over with an empty database | `docker compose down -v` deletes the MySQL volume for Assignment 4. The next start creates fresh tables. |

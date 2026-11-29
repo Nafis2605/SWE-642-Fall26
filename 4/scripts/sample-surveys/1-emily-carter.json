@@ -1,0 +1,15 @@
+{
+  "firstName": "Emily",
+  "lastName": "Carter",
+  "streetAddress": "4400 University Dr",
+  "city": "Fairfax",
+  "state": "VA",
+  "zip": "22030",
+  "telephone": "703-555-0142",
+  "email": "emily.carter@example.com",
+  "surveyDate": "2026-11-20",
+  "likedMost": ["students", "campus", "atmosphere"],
+  "interestSource": "FRIENDS",
+  "recommendation": "VERY_LIKELY",
+  "comments": "The campus tour was great and the students were really friendly."
+}

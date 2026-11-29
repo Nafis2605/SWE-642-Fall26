@@ -1,0 +1,16 @@
+/*
+ * Author: Fahim Arsad Nafis
+ * SWE 642 - Assignment 4
+ *
+ * Database access for surveys. Spring Data JPA gives us save, find and delete without
+ * writing any SQL.
+ */
+
+package edu.gmu.swe642.survey.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import edu.gmu.swe642.survey.model.Survey;
+
+public interface SurveyRepository extends JpaRepository<Survey, Long> {
+}

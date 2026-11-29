@@ -1,0 +1,15 @@
+{
+  "firstName": "Priya",
+  "lastName": "Patel",
+  "streetAddress": "10900 University Blvd",
+  "city": "Manassas",
+  "state": "VA",
+  "zip": "20110",
+  "telephone": "703-555-0163",
+  "email": "priya.patel@example.com",
+  "surveyDate": "2026-11-25",
+  "likedMost": ["dorm rooms"],
+  "interestSource": "TELEVISION",
+  "recommendation": "UNLIKELY",
+  "comments": "I wanted to see more of the computer science labs."
+}

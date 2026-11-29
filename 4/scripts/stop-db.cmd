@@ -1,0 +1,8 @@
+@echo off
+rem Author: Fahim Arsad Nafis
+rem SWE 642 - Assignment 4
+rem
+rem Stops the MySQL container. The saved surveys stay in the Docker volume.
+
+cd /d "%~dp0.."
+docker compose down

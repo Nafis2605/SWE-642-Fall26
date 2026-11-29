@@ -1,0 +1,23 @@
+# Author: Fahim Arsad Nafis
+# SWE 642 - Assignment 4
+#
+# Runs the MySQL 8.4 database for the backend in Docker. The data is kept in the survey-data
+# volume.
+
+name: survey4
+services:
+  survey-db:
+    image: mysql:8.4
+    container_name: survey4-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: surveydb
+      MYSQL_USER: survey
+      MYSQL_PASSWORD: survey
+    ports:
+      - "3306:3306"
+    volumes:
+      - survey-data:/var/lib/mysql
+
+volumes:
+  survey-data:

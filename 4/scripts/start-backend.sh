@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Author: Fahim Arsad Nafis
+# SWE 642 - Assignment 4
+#
+# Starts the Spring Boot REST API on http://localhost:8080. MySQL has to be running first.
+
+cd "$(dirname "$0")/../backend" || exit 1
+./mvnw spring-boot:run

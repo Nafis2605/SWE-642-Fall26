@@ -1,0 +1,15 @@
+{
+  "firstName": "Daniel",
+  "lastName": "Kim",
+  "streetAddress": "1500 Wilson Blvd",
+  "city": "Arlington",
+  "state": "VA",
+  "zip": "22209",
+  "telephone": "571-555-0187",
+  "email": "daniel.kim@example.com",
+  "surveyDate": "2026-11-22",
+  "likedMost": ["location", "sports"],
+  "interestSource": "INTERNET",
+  "recommendation": "LIKELY",
+  "comments": "Close to DC, which is a big plus for internships."
+}

@@ -1,5 +1,11 @@
 @echo off
-rem Adds the surveys in scripts\sample-surveys through the REST API (needs the backend running).
+rem Author: Fahim Arsad Nafis
+rem Link: https://www.linkedin.com/in/fahim-arsad/
+rem SWE 642 - Assignment 3
+rem
+rem Adds the three example surveys from scripts/sample-surveys through the REST API. The
+rem backend has to be running.
+
 cd /d "%~dp0"
 setlocal enabledelayedexpansion
 

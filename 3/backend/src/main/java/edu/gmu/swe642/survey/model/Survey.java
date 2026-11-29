@@ -1,3 +1,12 @@
+/*
+ * Author: Fahim Arsad Nafis
+ * Link: https://www.linkedin.com/in/fahim-arsad/
+ * SWE 642 - Assignment 3
+ *
+ * The survey entity. JPA saves it in the surveys table, and the rules on each field check
+ * the data sent to the API.
+ */
+
 package edu.gmu.swe642.survey.model;
 
 import java.time.LocalDate;

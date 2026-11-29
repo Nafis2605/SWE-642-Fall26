@@ -1,4 +1,10 @@
-# MySQL database for the survey backend
+# Author: Fahim Arsad Nafis
+# Link: https://www.linkedin.com/in/fahim-arsad/
+# SWE 642 - Assignment 3
+#
+# Runs the MySQL 8.4 database for the backend in Docker. The data is kept in the survey-data
+# volume.
+
 name: survey
 services:
   survey-db:

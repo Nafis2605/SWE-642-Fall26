@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
-# Adds the surveys in scripts/sample-surveys through the REST API (needs the backend running).
+# Author: Fahim Arsad Nafis
+# Link: https://www.linkedin.com/in/fahim-arsad/
+# SWE 642 - Assignment 3
+#
+# Adds the three example surveys from scripts/sample-surveys through the REST API. The
+# backend has to be running.
+
 cd "$(dirname "$0")" || exit 1
 API=http://localhost:8080/api/surveys
 

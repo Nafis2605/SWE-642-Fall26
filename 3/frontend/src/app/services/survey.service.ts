@@ -1,3 +1,11 @@
+/*
+ * Author: Fahim Arsad Nafis
+ * Link: https://www.linkedin.com/in/fahim-arsad/
+ * SWE 642 - Assignment 3
+ *
+ * All calls to the survey REST API are here: list, get one, create, update and delete.
+ */
+
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';

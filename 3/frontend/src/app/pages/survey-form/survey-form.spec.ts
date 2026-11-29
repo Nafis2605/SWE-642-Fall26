@@ -1,3 +1,12 @@
+/*
+ * Author: Fahim Arsad Nafis
+ * Link: https://www.linkedin.com/in/fahim-arsad/
+ * SWE 642 - Assignment 3
+ *
+ * Tests for the survey form: validation, submitting a new survey, Cancel, and editing a
+ * saved survey.
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';

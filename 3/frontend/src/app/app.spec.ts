@@ -1,3 +1,11 @@
+/*
+ * Author: Fahim Arsad Nafis
+ * Link: https://www.linkedin.com/in/fahim-arsad/
+ * SWE 642 - Assignment 3
+ *
+ * Tests that the app starts and shows the navbar and the footer.
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';

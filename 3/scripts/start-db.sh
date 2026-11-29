@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# Starts MySQL in Docker and waits until it accepts connections.
+# Author: Fahim Arsad Nafis
+# Link: https://www.linkedin.com/in/fahim-arsad/
+# SWE 642 - Assignment 3
+#
+# Starts the MySQL database in Docker and waits until it is ready to accept connections.
+
 cd "$(dirname "$0")/.." || exit 1
 
 if ! docker info > /dev/null 2>&1; then

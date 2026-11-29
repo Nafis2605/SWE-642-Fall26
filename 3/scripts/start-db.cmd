@@ -1,5 +1,10 @@
 @echo off
-rem Starts MySQL in Docker and waits until it accepts connections.
+rem Author: Fahim Arsad Nafis
+rem Link: https://www.linkedin.com/in/fahim-arsad/
+rem SWE 642 - Assignment 3
+rem
+rem Starts the MySQL database in Docker and waits until it is ready to accept connections.
+
 cd /d "%~dp0.."
 
 docker info >nul 2>&1

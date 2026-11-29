@@ -1,3 +1,12 @@
+/*
+ * Author: Fahim Arsad Nafis
+ * Link: https://www.linkedin.com/in/fahim-arsad/
+ * SWE 642 - Assignment 3
+ *
+ * Business logic for surveys. It sits between the controller and the repository and handles
+ * creating, finding, updating and deleting.
+ */
+
 package edu.gmu.swe642.survey.service;
 
 import java.util.HashSet;

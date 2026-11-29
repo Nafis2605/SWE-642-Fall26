@@ -119,6 +119,8 @@ Because the frontend and backend run on different ports, the browser treats call
 └── README.md
 ```
 
+Every source file starts with a short comment that gives the author (Fahim Arsad Nafis) and says in a sentence or two what the file does.
+
 ## 5. Database
 
 Hibernate creates the tables on startup (`spring.jpa.hibernate.ddl-auto=update`), so there's no SQL script to run.
@@ -380,7 +382,7 @@ Besides the automated tests, each feature was checked by hand in the browser aga
 
 ## 11. Development history
 
-The work was split into eight GitHub issues, one commit each, on the `assignment-3` branch.
+The work was split into nine GitHub issues, one commit each, on the `assignment-3` branch.
 
 | Commit | Message | Issue |
 |---|---|---|
@@ -391,7 +393,8 @@ The work was split into eight GitHub issues, one commit each, on the `assignment
 | `6e4c55d` | Add student survey form | #5 Student survey form |
 | `5f9f170` | Add list of all surveys | #6 List all surveys |
 | `26ba50f` | Add update and delete for surveys | #7 Update and delete |
-| (this commit) | Add documentation and run scripts | #8 Documentation and scripts |
+| `33b1244` | Add documentation and run scripts | #8 Documentation and scripts |
+| (this commit) | Add author and description comments to source files | #9 File header comments |
 
 ## 12. Troubleshooting
 

@@ -1,3 +1,12 @@
+/*
+ * Author: Fahim Arsad Nafis
+ * Link: https://www.linkedin.com/in/fahim-arsad/
+ * SWE 642 - Assignment 3
+ *
+ * The student survey form. The same page is used for new surveys and for editing a saved
+ * one, and it shows a thank-you message after a new survey is submitted.
+ */
+
 import { Component, ElementRef, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';

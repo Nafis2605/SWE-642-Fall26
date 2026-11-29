@@ -14,7 +14,7 @@ popd
 
 echo == Frontend tests ==
 pushd frontend
-call npx ng test --watch=false
+call npm test --if-present
 if errorlevel 1 exit /b 1
 popd
 

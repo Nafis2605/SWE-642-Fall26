@@ -5,9 +5,9 @@ Link: https://www.linkedin.com/in/fahim-arsad/
 
 A full-stack app where prospective students fill out a survey about their campus visit, and anyone can view, update or delete the surveys recorded so far.
 
-The full write-up (architecture, database, API, validation, screenshots and tests) is in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
+Assignment 4 rebuilds the Assignment 3 Angular frontend in React. The Spring Boot backend and the MySQL database stay the same.
 
-![Home page](docs/screenshots/01-home.png)
+The write-up in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) still describes the Angular version and gets updated for React at the end of this assignment.
 
 ## Features
 
@@ -20,16 +20,16 @@ The full write-up (architecture, database, API, validation, screenshots and test
 
 | Part | Technology |
 |---|---|
-| Frontend | Angular 21, Bootstrap 5.3 |
+| Frontend | React 19 (Vite), Bootstrap 5.3 |
 | Backend | Spring Boot 4.2 (Java 21), REST API with Spring Data JPA |
 | Database | MySQL 8.4 (Docker) |
 
 ## Project layout
 
 ```
-3/
+4/
 ├── backend/             Spring Boot REST API
-├── frontend/            Angular app
+├── frontend/            React app
 ├── scripts/             start, stop, test and sample-data scripts
 ├── docs/                documentation and screenshots
 ├── docker-compose.yml   MySQL database
@@ -45,18 +45,18 @@ Run each step in its own terminal from this folder. On Windows use the `.cmd` sc
 ```bash
 scripts/start-db.sh         # 1. MySQL on port 3306
 scripts/start-backend.sh    # 2. REST API on http://localhost:8080
-scripts/start-frontend.sh   # 3. Angular app on http://localhost:4200
+scripts/start-frontend.sh   # 3. React app on http://localhost:5173
 scripts/sample-data.sh      # 4. optional: add 3 sample surveys
 ```
 
-Then open http://localhost:4200.
+Then open http://localhost:5173.
 
 Or run the same thing by hand:
 
 ```bash
 docker compose up -d
 cd backend && ./mvnw spring-boot:run
-cd frontend && npm install && npm start
+cd frontend && npm install && npm run dev
 ```
 
 To stop MySQL, run `scripts/stop-db.sh`. The data is kept for next time.
@@ -77,4 +77,4 @@ To stop MySQL, run `scripts/stop-db.sh`. The data is kept for next time.
 scripts/run-tests.sh
 ```
 
-This runs 6 backend tests (JUnit, on an in-memory H2 database) and 17 frontend tests (Vitest). Neither needs MySQL running.
+This runs the 6 backend tests (JUnit, on an in-memory H2 database). They don't need MySQL running.

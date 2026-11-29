@@ -10,6 +10,6 @@ echo "== Backend tests =="
 (cd backend && ./mvnw test) || exit 1
 
 echo "== Frontend tests =="
-(cd frontend && npx ng test --watch=false) || exit 1
+(cd frontend && npm test --if-present) || exit 1
 
 echo "All tests passed."

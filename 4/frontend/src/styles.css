@@ -2,8 +2,8 @@
  * Author: Fahim Arsad Nafis
  * SWE 642 - Assignment 4
  *
- * Styles for the whole app: the GMU green and gold colours from Assignment 2, plus the form
- * and table styles.
+ * Styles for the whole app: the GMU green and gold colours from Assignments 2 and 3, plus the
+ * form and table styles. Bootstrap is loaded first in main.jsx and these rules sit on top of it.
  */
 
 :root {
@@ -17,7 +17,7 @@ body {
 }
 
 /* keeps the footer at the bottom on short pages */
-app-root {
+#root {
   display: flex;
   flex-direction: column;
   min-height: 100vh;

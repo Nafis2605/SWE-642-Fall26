@@ -2,7 +2,7 @@
  * Author: Fahim Arsad Nafis
  * SWE 642 - Assignment 4
  *
- * Lets the Angular app on localhost:4200 call the REST API. Browsers block calls between
+ * Lets the React app on localhost:5173 call the REST API. Browsers block calls between
  * different ports unless the server allows them.
  */
 
@@ -18,7 +18,7 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:4200")
+                .allowedOrigins("http://localhost:5173")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS");
     }
 }

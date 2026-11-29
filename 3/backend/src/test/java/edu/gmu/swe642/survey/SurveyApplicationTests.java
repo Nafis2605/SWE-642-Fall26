@@ -1,6 +1,5 @@
 /*
  * Author: Fahim Arsad Nafis
- * Link: https://www.linkedin.com/in/fahim-arsad/
  * SWE 642 - Assignment 3
  *
  * Checks that the Spring Boot application starts up without errors.

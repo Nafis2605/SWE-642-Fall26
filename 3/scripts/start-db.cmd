@@ -1,6 +1,5 @@
 @echo off
 rem Author: Fahim Arsad Nafis
-rem Link: https://www.linkedin.com/in/fahim-arsad/
 rem SWE 642 - Assignment 3
 rem
 rem Starts the MySQL database in Docker and waits until it is ready to accept connections.

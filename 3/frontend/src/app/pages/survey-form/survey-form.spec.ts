@@ -1,6 +1,5 @@
 /*
  * Author: Fahim Arsad Nafis
- * Link: https://www.linkedin.com/in/fahim-arsad/
  * SWE 642 - Assignment 3
  *
  * Tests for the survey form: validation, submitting a new survey, Cancel, and editing a

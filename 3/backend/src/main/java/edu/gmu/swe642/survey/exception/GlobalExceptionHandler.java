@@ -1,6 +1,5 @@
 /*
  * Author: Fahim Arsad Nafis
- * Link: https://www.linkedin.com/in/fahim-arsad/
  * SWE 642 - Assignment 3
  *
  * Turns errors into simple JSON responses: 404 when a survey is missing, and 400 with one

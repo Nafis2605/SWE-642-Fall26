@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 Author: Fahim Arsad Nafis
-Link: https://www.linkedin.com/in/fahim-arsad/
 SWE 642 - Assignment 3
 
 Maven build file for the backend. It lists what the project uses: Spring Boot web, JPA,

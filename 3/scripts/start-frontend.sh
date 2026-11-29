@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Author: Fahim Arsad Nafis
-# Link: https://www.linkedin.com/in/fahim-arsad/
 # SWE 642 - Assignment 3
 #
 # Starts the Angular app on http://localhost:4200. It installs the npm packages first if

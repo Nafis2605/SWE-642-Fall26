@@ -1,6 +1,5 @@
 @echo off
 rem Author: Fahim Arsad Nafis
-rem Link: https://www.linkedin.com/in/fahim-arsad/
 rem SWE 642 - Assignment 3
 rem
 rem Starts the Angular app on http://localhost:4200. It installs the npm packages first if

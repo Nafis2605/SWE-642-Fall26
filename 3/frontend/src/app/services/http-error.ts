@@ -1,6 +1,5 @@
 /*
  * Author: Fahim Arsad Nafis
- * Link: https://www.linkedin.com/in/fahim-arsad/
  * SWE 642 - Assignment 3
  *
  * Turns a failed request into a short message that the pages can show to the user.

@@ -1,6 +1,5 @@
 @echo off
 rem Author: Fahim Arsad Nafis
-rem Link: https://www.linkedin.com/in/fahim-arsad/
 rem SWE 642 - Assignment 3
 rem
 rem Runs the backend tests and then the frontend tests. Neither of them needs MySQL.

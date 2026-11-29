@@ -1,6 +1,5 @@
 /*
  * Author: Fahim Arsad Nafis
- * Link: https://www.linkedin.com/in/fahim-arsad/
  * SWE 642 - Assignment 3
  *
  * REST controller for surveys. It handles the create, read, update and delete requests under

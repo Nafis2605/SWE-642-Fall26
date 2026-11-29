@@ -1,3 +1,143 @@
 <header class="page-header-box">
   <h1>Student Survey</h1>
+  <p class="mb-0">Tell us about your campus visit to George Mason University</p>
 </header>
+
+@if (saved(); as survey) {
+  <div class="card shadow-sm mb-5">
+    <div class="card-body">
+      <h2>Thank you, {{ survey.firstName }}!</h2>
+      <p>Your survey was received on {{ survey.surveyDate | date: 'longDate' }} and saved as survey #{{ survey.id }}.
+        We appreciate you taking the time to tell us about your visit.</p>
+      <button type="button" class="btn gmu-btn me-2" (click)="startOver()">Take another survey</button>
+      <a class="btn btn-outline-secondary me-2" routerLink="/surveys">View all surveys</a>
+      <a class="btn btn-outline-secondary" routerLink="/">Home</a>
+    </div>
+  </div>
+} @else {
+  <div class="card shadow-sm mb-5">
+    <div class="card-body">
+      <p>Fields marked with <span class="required"></span> are required.</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <h2>Your Information</h2>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="firstName" class="form-label required">First Name</label>
+            <input id="firstName" class="form-control" formControlName="firstName" autocomplete="given-name"
+                   [class.is-invalid]="errorFor('firstName')">
+            <div class="invalid-feedback">{{ errorFor('firstName') }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="lastName" class="form-label required">Last Name</label>
+            <input id="lastName" class="form-control" formControlName="lastName" autocomplete="family-name"
+                   [class.is-invalid]="errorFor('lastName')">
+            <div class="invalid-feedback">{{ errorFor('lastName') }}</div>
+          </div>
+
+          <div class="col-12">
+            <label for="streetAddress" class="form-label required">Street Address</label>
+            <input id="streetAddress" class="form-control" formControlName="streetAddress"
+                   autocomplete="street-address" placeholder="e.g. 4400 University Dr"
+                   [class.is-invalid]="errorFor('streetAddress')">
+            <div class="invalid-feedback">{{ errorFor('streetAddress') }}</div>
+          </div>
+
+          <div class="col-md-5">
+            <label for="city" class="form-label required">City</label>
+            <input id="city" class="form-control" formControlName="city" autocomplete="address-level2"
+                   [class.is-invalid]="errorFor('city')">
+            <div class="invalid-feedback">{{ errorFor('city') }}</div>
+          </div>
+
+          <div class="col-md-3">
+            <label for="state" class="form-label required">State</label>
+            <input id="state" class="form-control" formControlName="state" autocomplete="address-level1"
+                   maxlength="2" placeholder="e.g. VA" [class.is-invalid]="errorFor('state')">
+            <div class="invalid-feedback">{{ errorFor('state') }}</div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="zip" class="form-label required">Zip</label>
+            <input id="zip" class="form-control" formControlName="zip" autocomplete="postal-code"
+                   inputmode="numeric" placeholder="e.g. 22030" [class.is-invalid]="errorFor('zip')">
+            <div class="invalid-feedback">{{ errorFor('zip') }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="telephone" class="form-label required">Telephone Number</label>
+            <input id="telephone" type="tel" class="form-control" formControlName="telephone" autocomplete="tel"
+                   placeholder="e.g. 703-555-1234" [class.is-invalid]="errorFor('telephone')">
+            <div class="invalid-feedback">{{ errorFor('telephone') }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="email" class="form-label required">E-mail</label>
+            <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email"
+                   placeholder="e.g. jdoe@example.com" [class.is-invalid]="errorFor('email')">
+            <div class="invalid-feedback">{{ errorFor('email') }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="surveyDate" class="form-label required">Date of Survey</label>
+            <input id="surveyDate" type="date" class="form-control" formControlName="surveyDate"
+                   [class.is-invalid]="errorFor('surveyDate')">
+            <div class="invalid-feedback">{{ errorFor('surveyDate') }}</div>
+          </div>
+        </div>
+
+        <h2>Your Visit</h2>
+
+        <div class="row g-4 mb-4">
+          <fieldset class="col-md-6" formGroupName="likedMost">
+            <legend>What did you like most about the campus?</legend>
+            @for (option of likedOptions; track option) {
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" [id]="'liked-' + $index" [formControlName]="option">
+                <label class="form-check-label text-capitalize" [for]="'liked-' + $index">{{ option }}</label>
+              </div>
+            }
+          </fieldset>
+
+          <fieldset class="col-md-6">
+            <legend>How did you become interested in the university?</legend>
+            @for (source of interestSources; track source.value) {
+              <div class="form-check">
+                <input class="form-check-input" type="radio" [id]="'source-' + source.value"
+                       formControlName="interestSource" [value]="source.value">
+                <label class="form-check-label" [for]="'source-' + source.value">{{ source.label }}</label>
+              </div>
+            }
+          </fieldset>
+
+          <div class="col-md-6">
+            <label for="recommendation" class="form-label">How likely are you to recommend this school to other prospective students?</label>
+            <select id="recommendation" class="form-select" formControlName="recommendation">
+              <option [ngValue]="null">Choose one...</option>
+              @for (choice of recommendations; track choice.value) {
+                <option [ngValue]="choice.value">{{ choice.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label for="comments" class="form-label">Additional Comments</label>
+            <textarea id="comments" class="form-control" formControlName="comments" rows="4" maxlength="2000"
+                      placeholder="Anything else you'd like to share about your visit?"></textarea>
+          </div>
+        </div>
+
+        @if (serverError()) {
+          <div class="alert alert-danger" role="alert">{{ serverError() }}</div>
+        }
+
+        <button type="submit" class="btn gmu-btn me-2" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : 'Submit' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+      </form>
+    </div>
+  </div>
+}

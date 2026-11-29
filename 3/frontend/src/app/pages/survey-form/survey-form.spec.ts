@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { SurveyForm } from './survey-form';
+import { NoticeService } from '../../services/notice.service';
 
 describe('SurveyForm', () => {
   let http: HttpTestingController;
@@ -72,5 +73,62 @@ describe('SurveyForm', () => {
     cancel.click();
 
     expect(navigate).toHaveBeenCalledWith(['/']);
+  });
+});
+
+describe('SurveyForm in edit mode', () => {
+  let http: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SurveyForm],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '4' }) } } }
+      ]
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('should load the saved survey and save changes with PUT', async () => {
+    const fixture = TestBed.createComponent(SurveyForm);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    http.expectOne('http://localhost:8080/api/surveys/4').flush({
+      id: 4, firstName: 'John', lastName: 'Smith', streetAddress: '4400 University Dr', city: 'Fairfax',
+      state: 'VA', zip: '22030', telephone: '703-555-1234', email: 'jsmith@example.com',
+      surveyDate: '2026-11-28', likedMost: ['students'], interestSource: 'FRIENDS',
+      recommendation: 'LIKELY', comments: ''
+    });
+    await fixture.whenStable();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('h1')?.textContent).toContain('Edit Survey #4');
+    expect(page.querySelector<HTMLInputElement>('#firstName')?.value).toBe('John');
+    expect(page.querySelector<HTMLInputElement>('#liked-0')?.checked).toBe(true);
+
+    fixture.componentInstance.form.controls.city.setValue('Arlington');
+    fixture.componentInstance.submit();
+    const req = http.expectOne('http://localhost:8080/api/surveys/4');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body.city).toBe('Arlington');
+    expect(req.request.body.likedMost).toEqual(['students']);
+    req.flush({ ...req.request.body, id: 4 });
+
+    expect(navigate).toHaveBeenCalledWith(['/surveys']);
+    expect(TestBed.inject(NoticeService).take()).toBe('Survey #4 was updated.');
+  });
+
+  it('should show an error when the survey does not exist', async () => {
+    const fixture = TestBed.createComponent(SurveyForm);
+    http.expectOne('http://localhost:8080/api/surveys/4')
+      .flush({ message: 'Survey 4 not found' }, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.alert-danger')?.textContent)
+      .toContain('Survey 4 not found');
   });
 });

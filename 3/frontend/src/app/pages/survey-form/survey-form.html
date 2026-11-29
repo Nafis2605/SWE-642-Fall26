@@ -1,9 +1,25 @@
 <header class="page-header-box">
-  <h1>Student Survey</h1>
-  <p class="mb-0">Tell us about your campus visit to George Mason University</p>
+  @if (editId === null) {
+    <h1>Student Survey</h1>
+    <p class="mb-0">Tell us about your campus visit to George Mason University</p>
+  } @else {
+    <h1>Edit Survey #{{ editId }}</h1>
+    <p class="mb-0">Update the answers and save your changes</p>
+  }
 </header>
 
-@if (saved(); as survey) {
+@if (loading()) {
+  <div class="card shadow-sm mb-5">
+    <div class="card-body">Loading survey...</div>
+  </div>
+} @else if (loadError()) {
+  <div class="card shadow-sm mb-5">
+    <div class="card-body">
+      <div class="alert alert-danger" role="alert">{{ loadError() }}</div>
+      <a class="btn gmu-btn" routerLink="/surveys">Back to all surveys</a>
+    </div>
+  </div>
+} @else if (saved(); as survey) {
   <div class="card shadow-sm mb-5">
     <div class="card-body">
       <h2>Thank you, {{ survey.firstName }}!</h2>
@@ -134,7 +150,7 @@
         }
 
         <button type="submit" class="btn gmu-btn me-2" [disabled]="saving()">
-          {{ saving() ? 'Saving...' : 'Submit' }}
+          {{ saving() ? 'Saving...' : (editId === null ? 'Submit' : 'Save Changes') }}
         </button>
         <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
       </form>

@@ -13,5 +13,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/survey-list/survey-list').then(m => m.SurveyList),
     title: 'All Surveys - GMU'
   },
+  {
+    path: 'surveys/:id/edit',
+    loadComponent: () => import('./pages/survey-form/survey-form').then(m => m.SurveyForm),
+    title: 'Edit Survey - GMU'
+  },
   { path: '**', redirectTo: '' }
 ];

@@ -41,4 +41,16 @@ describe('SurveyService', () => {
 
     expect(surveys.length).toBe(2);
   });
+
+  it('should GET, PUT and DELETE a single survey by id', () => {
+    const survey = { firstName: 'John' } as Survey;
+    service.get(1).subscribe();
+    service.update(1, survey).subscribe();
+    service.delete(1).subscribe();
+
+    const requests = http.match('http://localhost:8080/api/surveys/1');
+    expect(requests.map(req => req.request.method)).toEqual(['GET', 'PUT', 'DELETE']);
+    expect(requests[1].request.body).toEqual(survey);
+    requests.forEach(req => req.flush(null));
+  });
 });

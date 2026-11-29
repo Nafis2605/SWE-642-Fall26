@@ -5,6 +5,14 @@
 
 <div class="card shadow-sm mb-5">
   <div class="card-body">
+    @if (notice(); as n) {
+      <div class="alert alert-dismissible" [class.alert-success]="n.type === 'success'"
+           [class.alert-danger]="n.type === 'danger'" role="alert">
+        {{ n.text }}
+        <button type="button" class="btn-close" aria-label="Close" (click)="notice.set(null)"></button>
+      </div>
+    }
+
     @if (loading()) {
       <p class="mb-0">Loading surveys...</p>
     } @else if (error()) {
@@ -27,6 +35,7 @@
               <th scope="col">Liked Most</th>
               <th scope="col">Interest</th>
               <th scope="col">Recommendation</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -34,11 +43,21 @@
               <tr>
                 <td>{{ survey.id }}</td>
                 <td class="text-nowrap">{{ survey.firstName }} {{ survey.lastName }}</td>
-                <td>{{ survey.email }}</td>
+                <!-- lets a long e-mail wrap after the @ instead of widening the table -->
+                @let email = survey.email.split('@');
+                <td>{{ email[0] }}&#64;<wbr>{{ email[1] }}</td>
                 <td class="text-nowrap">{{ survey.surveyDate | date: 'mediumDate' }}</td>
                 <td class="text-capitalize">{{ survey.likedMost.length ? survey.likedMost.join(', ') : '-' }}</td>
                 <td>{{ interestLabel(survey) }}</td>
                 <td>{{ recommendationLabel(survey) }}</td>
+                <td class="text-nowrap">
+                  <a class="btn btn-sm btn-outline-success me-1" [routerLink]="['/surveys', survey.id, 'edit']"
+                     [class.disabled]="deletingId() === survey.id">Edit</a>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="remove(survey)"
+                          [disabled]="deletingId() === survey.id">
+                    {{ deletingId() === survey.id ? 'Deleting...' : 'Delete' }}
+                  </button>
+                </td>
               </tr>
             }
           </tbody>

@@ -2,10 +2,11 @@ import { Component, ElementRef, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { INTEREST_SOURCES, InterestSource, LIKED_OPTIONS, RECOMMENDATIONS, Recommendation, Survey } from '../../models/survey';
 import { SurveyService } from '../../services/survey.service';
 import { describeError } from '../../services/http-error';
+import { NoticeService } from '../../services/notice.service';
 
 const ERROR_MESSAGES: Record<string, Record<string, string>> = {
   firstName: { required: 'First name is required' },
@@ -28,7 +29,11 @@ export class SurveyForm {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly surveyService = inject(SurveyService);
   private readonly router = inject(Router);
+  private readonly notices = inject(NoticeService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  // set when the page is opened from the Edit button (/surveys/:id/edit)
+  readonly editId = idFromRoute(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   readonly likedOptions = LIKED_OPTIONS;
   readonly interestSources = INTEREST_SOURCES;
@@ -51,9 +56,31 @@ export class SurveyForm {
     comments: ['']
   });
 
+  readonly loading = signal(false);
+  readonly loadError = signal('');
   readonly saving = signal(false);
   readonly saved = signal<Survey | null>(null);
   readonly serverError = signal('');
+
+  constructor() {
+    if (this.editId !== null) {
+      this.loadSurvey(this.editId);
+    }
+  }
+
+  private loadSurvey(id: number) {
+    this.loading.set(true);
+    this.surveyService.get(id).subscribe({
+      next: survey => {
+        this.form.patchValue({ ...survey, likedMost: toCheckboxes(survey.likedMost) });
+        this.loading.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.loadError.set(describeError(err));
+        this.loading.set(false);
+      }
+    });
+  }
 
   errorFor(field: keyof typeof ERROR_MESSAGES): string | null {
     const control = this.form.get(field);
@@ -83,10 +110,17 @@ export class SurveyForm {
 
     this.saving.set(true);
     this.serverError.set('');
-    this.surveyService.create(survey).subscribe({
+    const id = this.editId;
+    const request = id === null ? this.surveyService.create(survey) : this.surveyService.update(id, survey);
+    request.subscribe({
       next: result => {
         this.saving.set(false);
-        this.saved.set(result);
+        if (id === null) {
+          this.saved.set(result);
+        } else {
+          this.notices.set(`Survey #${id} was updated.`);
+          this.router.navigate(['/surveys']);
+        }
       },
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);
@@ -101,11 +135,19 @@ export class SurveyForm {
   }
 
   cancel() {
-    this.router.navigate(['/']);
+    this.router.navigate([this.editId === null ? '/' : '/surveys']);
   }
 }
 
 function today(): string {
   // yyyy-mm-dd in local time, the format a date input expects
   return new Date().toLocaleDateString('en-CA');
+}
+
+function idFromRoute(param: string | null): number | null {
+  return param === null ? null : Number(param);
+}
+
+function toCheckboxes(likedMost: string[]): Record<string, boolean> {
+  return Object.fromEntries(LIKED_OPTIONS.map(option => [option, likedMost.includes(option)]));
 }

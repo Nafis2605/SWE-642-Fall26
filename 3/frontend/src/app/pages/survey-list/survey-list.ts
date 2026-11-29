@@ -5,6 +5,12 @@ import { RouterLink } from '@angular/router';
 import { INTEREST_SOURCES, RECOMMENDATIONS, Survey, labelFor } from '../../models/survey';
 import { SurveyService } from '../../services/survey.service';
 import { describeError } from '../../services/http-error';
+import { NoticeService } from '../../services/notice.service';
+
+interface Notice {
+  type: 'success' | 'danger';
+  text: string;
+}
 
 @Component({
   selector: 'app-survey-list',
@@ -13,12 +19,20 @@ import { describeError } from '../../services/http-error';
 })
 export class SurveyList {
   private readonly surveyService = inject(SurveyService);
+  private readonly notices = inject(NoticeService);
 
   readonly surveys = signal<Survey[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
+  readonly notice = signal<Notice | null>(null);
+  readonly deletingId = signal<number | null>(null);
 
   constructor() {
+    // the edit page leaves a message when it sends the user back here
+    const updated = this.notices.take();
+    if (updated) {
+      this.notice.set({ type: 'success', text: updated });
+    }
     this.load();
   }
 
@@ -33,6 +47,27 @@ export class SurveyList {
       error: (err: HttpErrorResponse) => {
         this.error.set(describeError(err));
         this.loading.set(false);
+      }
+    });
+  }
+
+  remove(survey: Survey) {
+    const name = `${survey.firstName} ${survey.lastName}`;
+    if (!confirm(`Delete the survey from ${name}? This cannot be undone.`)) {
+      return;
+    }
+
+    const id = survey.id!;
+    this.deletingId.set(id);
+    this.surveyService.delete(id).subscribe({
+      next: () => {
+        this.surveys.update(list => list.filter(s => s.id !== id));
+        this.notice.set({ type: 'success', text: `Survey #${id} from ${name} was deleted.` });
+        this.deletingId.set(null);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.notice.set({ type: 'danger', text: describeError(err) });
+        this.deletingId.set(null);
       }
     });
   }

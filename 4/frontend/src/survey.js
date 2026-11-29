@@ -87,3 +87,23 @@ export function labelFor(options, value) {
   const match = options.find(option => option.value === value);
   return match ? match.label : '-';
 }
+
+// Copies a survey from the backend into the shape the form uses. Unanswered questions come
+// back as null, but the form inputs need an empty string instead.
+export function toFormValues(saved) {
+  return {
+    firstName: saved.firstName,
+    lastName: saved.lastName,
+    streetAddress: saved.streetAddress,
+    city: saved.city,
+    state: saved.state,
+    zip: saved.zip,
+    telephone: saved.telephone,
+    email: saved.email,
+    surveyDate: saved.surveyDate,
+    likedMost: saved.likedMost || [],
+    interestSource: saved.interestSource || '',
+    recommendation: saved.recommendation || '',
+    comments: saved.comments || ''
+  };
+}

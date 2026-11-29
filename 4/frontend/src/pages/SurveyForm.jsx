@@ -3,23 +3,25 @@
  * SWE 642 - Assignment 4
  *
  * The student survey form. It checks the answers, sends the survey to the backend and shows a
- * thank-you message once it is saved. The same page will also be used for editing a survey.
+ * thank-you message once it is saved. On /surveys/:id/edit it loads a saved survey and updates it.
  */
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import TextField from '../components/TextField.jsx';
-import { createSurvey } from '../api/surveys.js';
+import { createSurvey, getSurvey, updateSurvey } from '../api/surveys.js';
 import {
   INTEREST_SOURCES,
   LIKED_OPTIONS,
   RECOMMENDATIONS,
   emptySurvey,
   formatDate,
+  toFormValues,
   validateSurvey
 } from '../survey.js';
 
 function SurveyForm() {
+  // On /surveys/4/edit, useParams gives { id: '4' }. On /survey there is no id.
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -31,13 +33,25 @@ function SurveyForm() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(null);           // the survey the server sent back
   const [serverError, setServerError] = useState('');
+  const [loading, setLoading] = useState(Boolean(id)); // only the edit page has something to load
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     document.title = id ? 'Edit Survey - GMU' : 'Take the Survey - GMU';
   }, [id]);
 
+  // On the edit page, load the saved survey and put its answers into the form.
+  // In Angular this happened in the constructor after reading the id from the route.
+  useEffect(() => {
+    if (!id) return;
+    getSurvey(id)
+      .then(saved => setSurvey(toFormValues(saved)))
+      .catch(err => setLoadError(err.message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
   // Updates the state and redraws the form. In Angular, [(ngModel)] or formControlName did this for us.
-  function updateSurvey(changes) {
+  function changeAnswers(changes) {
     const next = { ...survey, ...changes };
     setSurvey(next);
     if (submitted) {
@@ -48,14 +62,14 @@ function SurveyForm() {
   // Works for every text box, the radio buttons, the dropdown and the text area,
   // because each input has a "name" that matches a field in the survey.
   function handleChange(event) {
-    updateSurvey({ [event.target.name]: event.target.value });
+    changeAnswers({ [event.target.name]: event.target.value });
   }
 
   function toggleLiked(option) {
     const likedMost = survey.likedMost.includes(option)
       ? survey.likedMost.filter(item => item !== option)
       : [...survey.likedMost, option];
-    updateSurvey({ likedMost });
+    changeAnswers({ likedMost });
   }
 
   async function handleSubmit(event) {
@@ -75,15 +89,21 @@ function SurveyForm() {
 
     setSaving(true);
     setServerError('');
+    const answers = {
+      ...survey,
+      state: survey.state.toUpperCase(),
+      // the backend expects null when no radio button or dropdown option is picked
+      interestSource: survey.interestSource || null,
+      recommendation: survey.recommendation || null
+    };
     try {
-      const result = await createSurvey({
-        ...survey,
-        state: survey.state.toUpperCase(),
-        // the backend expects null when no radio button or dropdown option is picked
-        interestSource: survey.interestSource || null,
-        recommendation: survey.recommendation || null
-      });
-      setSaved(result);
+      if (id) {
+        // editing: save with PUT and go back to the list, passing a message along
+        await updateSurvey(id, answers);
+        navigate('/surveys', { state: { notice: `Survey #${id} was updated.` } });
+      } else {
+        setSaved(await createSurvey(answers));
+      }
     } catch (err) {
       setServerError(err.message);
     } finally {
@@ -120,12 +140,41 @@ function SurveyForm() {
     );
   }
 
+  const header = (
+    <header className="page-header-box">
+      <h1>{id ? `Edit Survey #${id}` : 'Student Survey'}</h1>
+      <p className="mb-0">
+        {id ? 'Update the answers and save your changes' : 'Tell us about your campus visit to George Mason University'}
+      </p>
+    </header>
+  );
+
+  if (loading) {
+    return (
+      <>
+        {header}
+        <div className="card shadow-sm mb-5"><div className="card-body">Loading survey...</div></div>
+      </>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <>
+        {header}
+        <div className="card shadow-sm mb-5">
+          <div className="card-body">
+            <div className="alert alert-danger" role="alert">{loadError}</div>
+            <Link className="btn gmu-btn" to="/surveys">Back to all surveys</Link>
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
-      <header className="page-header-box">
-        <h1>{id ? `Edit Survey #${id}` : 'Student Survey'}</h1>
-        <p className="mb-0">Tell us about your campus visit to George Mason University</p>
-      </header>
+      {header}
 
       <div className="card shadow-sm mb-5">
         <div className="card-body">
@@ -211,9 +260,9 @@ function SurveyForm() {
             {serverError && <div className="alert alert-danger" role="alert">{serverError}</div>}
 
             <button type="submit" className="btn gmu-btn me-2" disabled={saving}>
-              {saving ? 'Saving...' : 'Submit'}
+              {saving ? 'Saving...' : (id ? 'Save Changes' : 'Submit')}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={() => navigate('/')}>Cancel</button>
+            <button type="button" className="btn btn-secondary" onClick={() => navigate(id ? '/surveys' : '/')}>Cancel</button>
           </form>
         </div>
       </div>
